@@ -46,8 +46,41 @@ pub fn usage_succeeded(profile_id: &str) {
 }
 
 // No interpolated shell input: even paths containing apostrophes arrive in env.
+///
+/// Claude-only edition: written for someone who has never opened a terminal. When Claude Code is
+/// not installed yet, the official installer runs first, in a child PowerShell of its own: it
+/// calls `exit` and sets StrictMode, which would end this window if it ran inline (`irm | iex`).
 #[cfg(windows)]
-const LOGIN_SCRIPT: &str = "$Host.UI.RawUI.WindowTitle = 'Codenotch - Claude sign-in'; Write-Host 'Complete sign-in in your browser. Paste any code in this window.'; & $env:CODENOTCH_CLAUDE_CLI auth login --claudeai; $loginResult = $LASTEXITCODE; if ($loginResult -eq 0) { Write-Host 'Sign-in complete. Codenotch will refresh automatically.'; Start-Sleep -Seconds 2 } else { Write-Host 'Sign-in failed or cancelled. Retry from Codenotch.'; Start-Sleep -Seconds 8 }; exit $loginResult";
+const LOGIN_SCRIPT: &str = "\
+$Host.UI.RawUI.WindowTitle = 'Codenotch - Conectar ao Claude'; \
+$cli = $env:CODENOTCH_CLAUDE_CLI; \
+Write-Host ''; Write-Host '  Conectando o Codenotch a sua conta do Claude' -ForegroundColor Cyan; Write-Host ''; \
+if (-not (Test-Path -LiteralPath $cli)) { \
+  Write-Host '  Primeira vez: instalando o Claude Code (programa oficial da Anthropic).'; \
+  Write-Host '  Isso leva um ou dois minutos. Nao feche esta janela.'; Write-Host ''; \
+  & \"$env:SystemRoot\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command '[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; irm https://claude.ai/install.ps1 | iex'; \
+  if (-not (Test-Path -LiteralPath $cli)) { \
+    Write-Host ''; Write-Host '  Nao deu para instalar. Confira a internet e tente de novo pelo Codenotch.' -ForegroundColor Red; \
+    Start-Sleep -Seconds 20; exit 1 \
+  } \
+  Write-Host ''; \
+}; \
+Write-Host '  1. Uma pagina do Claude vai abrir no navegador.'; \
+Write-Host '  2. Entre com a MESMA conta que voce usa no Claude e clique em Autorizar.'; \
+Write-Host '  3. Se aparecer um codigo, copie, cole aqui nesta janela e aperte Enter.'; Write-Host ''; \
+& $cli auth login --claudeai; $loginResult = $LASTEXITCODE; \
+if ($loginResult -eq 0) { \
+  Write-Host ''; Write-Host '  Pronto! Pode fechar esta janela. O Codenotch ja vai mostrar seu uso.' -ForegroundColor Green; Start-Sleep -Seconds 4 \
+} else { \
+  Write-Host ''; Write-Host '  O login nao terminou. Tente de novo pelo botao Conectar no Codenotch.' -ForegroundColor Yellow; Start-Sleep -Seconds 12 \
+}; \
+exit $loginResult";
+
+/// Where the official installer puts Claude Code, for a sign-in that has to install it first.
+#[cfg(windows)]
+fn installer_cli_path() -> Option<std::path::PathBuf> {
+    Some(dirs::home_dir()?.join(".local").join("bin").join("claude.exe"))
+}
 
 /// The same sign-in, driven by a POSIX shell inside a terminal window. The CLI path
 /// travels in the environment here too, so a path with quotes in it is never parsed.
@@ -160,6 +193,10 @@ pub fn start_profile_login(profile_dir: &std::path::Path, profile_id: &str) -> R
 /// can start, with whether the CLI reported success.
 pub fn start_profile_login_within(profile_dir: &std::path::Path, profile_id: &str, timeout: Duration,
     ended: impl FnOnce(bool) + Send + 'static) -> Result<(), String> {
+    // Windows: no Claude Code yet is not an error here — the sign-in window installs it first.
+    #[cfg(windows)]
+    let cli = crate::usage::find_cli().or_else(installer_cli_path).ok_or("Home directory unavailable")?;
+    #[cfg(not(windows))]
     let cli = crate::usage::find_cli().ok_or("Claude Code CLI not found. Install the standalone CLI first.")?;
     let guard = try_acquire().ok_or("Claude sign-in or renewal is already running.")?;
     let mut cmd = login_command(&cli, profile_dir)?;
@@ -210,6 +247,21 @@ mod tests {
         assert!(cmd.get_envs().any(|(k,v)| k == "CLAUDE_CONFIG_DIR" && v == Some(profile.as_os_str())));
         assert!(cmd.get_args().all(|arg| !arg.to_string_lossy().contains("O'Brien")));
         assert!(cmd.get_envs().any(|(k,v)| k == "CODENOTCH_CLAUDE_CLI" && v == Some(path.as_os_str())));
+    }
+    /// The sign-in script is only ever run on a click, so a typo in it would surface as a window
+    /// that flashes and closes. Windows PowerShell's own parser checks it here instead.
+    #[test]
+    #[cfg(windows)]
+    fn login_script_parses_in_windows_powershell() {
+        let root = std::env::var_os("SystemRoot").unwrap();
+        let ps = std::path::PathBuf::from(root).join("System32/WindowsPowerShell/v1.0/powershell.exe");
+        let out = Command::new(ps)
+            .args(["-NoLogo", "-NoProfile", "-Command",
+                "$e = $null; [void][System.Management.Automation.Language.Parser]::ParseInput($env:CODENOTCH_TEST_SCRIPT, [ref]$null, [ref]$e); $e.Count; $e | ForEach-Object { $_.Message }"])
+            .env("CODENOTCH_TEST_SCRIPT", LOGIN_SCRIPT)
+            .output().unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(text.lines().next().map(str::trim), Some("0"), "parse errors:\n{text}");
     }
     #[test]
     #[cfg(windows)]

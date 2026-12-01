@@ -22,20 +22,8 @@ mod taskbar_model;
 mod taskbar_native;
 #[cfg(windows)]
 mod taskbar_render;
-mod codex;
 mod reset_watch;
 mod reset_alert;
-mod cursor;
-mod deepseek_harness;
-mod grok;
-mod copilot;
-mod antigravity;
-mod glm;
-mod opencode;
-mod commandcode;
-mod qoder;
-mod mistral;
-mod agy_cli;
 mod glyphs;
 mod trayicon;
 mod activity;
@@ -69,29 +57,10 @@ pub struct AppState {
     pub store: Mutex<state::Store>,
     pub cfg: Mutex<config::Config>,
     pub usage: Mutex<usage::UsageSnapshot>,
-    /// Codex snapshot (same UsageSnapshot shape; status may also be none/absent)
-    pub codex: Mutex<usage::UsageSnapshot>,
     pub reset_alerts: reset_alert::AlertQueue,
-    pub cursor: Mutex<usage::UsageSnapshot>,
-    /// Grok Build credits, read from the Grok CLI's own session
-    pub grok: Mutex<usage::UsageSnapshot>,
-    /// GitHub Copilot quotas, read with the GitHub CLI's own session
-    pub copilot: Mutex<usage::UsageSnapshot>,
-    pub antigravity: Mutex<usage::UsageSnapshot>,
-    /// GLM Coding Plan snapshot, read from the existing Z.AI tool credentials.
-    pub glm: Mutex<usage::UsageSnapshot>,
-    /// DeepSeek Harness snapshot, derived from ~/.dsh session transcripts.
-    pub deepseek: Mutex<usage::UsageSnapshot>,
-    /// OpenCode Go plan snapshot, read with OpenCode's own sign-in (auth.json or opencode.db).
-    pub opencode: Mutex<usage::UsageSnapshot>,
-    pub commandcode: Mutex<usage::UsageSnapshot>,
-    /// Qoder plan quota snapshot, read through the official Agent SDK sidecar (qodercli sign-in).
-    pub qoder: Mutex<usage::UsageSnapshot>,
-    /// Mistral AI / Mistral Vibe monthly budget snapshot.
-    pub mistral: Mutex<usage::UsageSnapshot>,
     /// Provider glyph cache, collected at launch and again on a tray refresh
     pub glyphs: Mutex<std::collections::HashMap<String, glyphs::Glyph>>,
-    /// Working state of the non-Claude providers (Cursor reports it; Codex and Antigravity are inferred from recent writes)
+    /// Working state of Claude desktop cloud sessions (inferred from the app's network traffic)
     pub activity: Mutex<Vec<activity::Activity>>,
 }
 
@@ -610,17 +579,6 @@ pub(crate) fn refresh_provider(_app: &AppHandle, provider: &str) -> bool {
             // must not block a manual refresh of every other account.
             usage::request_refresh();
         }
-        "codex" => codex::request_refresh(),
-        "cursor" => cursor::request_refresh(),
-        "grok" => grok::request_refresh(),
-        "copilot" => copilot::request_refresh(),
-        "gemini" => antigravity::request_refresh(),
-        "glm" => glm::request_refresh(),
-        "deepseek" => deepseek_harness::request_refresh(),
-        "opencode" => opencode::request_refresh(),
-        "commandcode" => commandcode::request_refresh(),
-        "qoder" => qoder::request_refresh(),
-        "mistral" => mistral::request_refresh(),
         _ => return false,
     }
     true
@@ -638,41 +596,6 @@ pub(crate) fn refresh_all(app: &AppHandle) {
 #[tauri::command]
 fn refresh_ring(app: AppHandle, provider: String) -> bool {
     refresh_provider(&app, &provider)
-}
-
-#[tauri::command]
-fn get_antigravity(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.antigravity.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_deepseek(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.deepseek.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_glm(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.glm.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_opencode(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.opencode.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_commandcode(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.commandcode.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_qoder(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.qoder.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_mistral(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.mistral.lock().unwrap().clone()
 }
 
 #[tauri::command]
@@ -708,26 +631,6 @@ fn open_data_dir() {
         cmd.creation_flags(0x0800_0000);
     }
     let _ = cmd.spawn();
-}
-
-#[tauri::command]
-fn get_grok(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.grok.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_copilot(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.copilot.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_cursor(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.cursor.lock().unwrap().clone()
-}
-
-#[tauri::command]
-fn get_codex(state: tauri::State<AppState>) -> usage::UsageSnapshot {
-    state.codex.lock().unwrap().clone()
 }
 
 /// A provider's usage page, and the host the notch menu names it by.
@@ -1369,21 +1272,13 @@ fn lane_is(w: &usage::LimitWindow, limit: &str) -> bool {
 
 /// Ids match the ones the page uses, so the tray, the settings window and the notch all agree.
 pub(crate) fn snapshot_of(app: &AppHandle, id: &str) -> usage::UsageSnapshot {
-    let st = app.state::<AppState>();
-    match id {
-        "codex" => st.codex.lock().unwrap().clone(),
-        "cursor" => st.cursor.lock().unwrap().clone(),
-        "grok" => st.grok.lock().unwrap().clone(),
-        "copilot" => st.copilot.lock().unwrap().clone(),
-        "gemini" => st.antigravity.lock().unwrap().clone(),
-        "glm" => st.glm.lock().unwrap().clone(),
-        "deepseek" => st.deepseek.lock().unwrap().clone(),
-        "opencode" => st.opencode.lock().unwrap().clone(),
-        "commandcode" => st.commandcode.lock().unwrap().clone(),
-        "qoder" => st.qoder.lock().unwrap().clone(),
-        "mistral" => st.mistral.lock().unwrap().clone(),
-        _ => st.usage.lock().unwrap().clone(),
+    // Claude-only build: every other id reads as absent, so nothing else ever draws a ring.
+    if id != "claude" {
+        return usage::UsageSnapshot { status: "absent".into(), ..Default::default() };
     }
+    let st = app.state::<AppState>();
+    let snap = st.usage.lock().unwrap().clone();
+    snap
 }
 
 /// A provider's ring as a whole percentage, for the tray icon and the settings picker. A count
@@ -1544,7 +1439,6 @@ fn set_deepseek_display(app: AppHandle, display: String) -> String {
         c.deepseek_display = chosen.clone();
         config::save(&c);
     }
-    deepseek_harness::apply_display(&app, &chosen);
     tray::refresh_menu(&app);
     chosen
 }
@@ -2045,7 +1939,7 @@ pub fn provider_label(id: &str) -> &'static str {
 }
 
 /// Every provider the tray menu can offer, in the order the notch shows them.
-pub const TRAY_PROVIDER_IDS: [&str; 12] = ["claude", "codex", "glm", "opencode", "commandcode", "cursor", "grok", "copilot", "gemini", "deepseek", "qoder", "mistral"];
+pub const TRAY_PROVIDER_IDS: [&str; 1] = ["claude"];
 
 /// Keeps the tray menu current. macOS rebuilds its menu as it opens; Tauri has no such hook, so it
 /// is rebuilt whenever a reading changes, and once a minute besides — otherwise "Resets in 12 min"
@@ -2252,18 +2146,7 @@ fn main() {
             store: Mutex::new(Default::default()),
             cfg: Mutex::new(cfg),
             usage: Mutex::new(usage::load_persisted()),
-            codex: Mutex::new(codex::load_persisted()),
             reset_alerts: reset_alert::AlertQueue::default(),
-            cursor: Mutex::new(cursor::load_persisted()),
-            grok: Mutex::new(grok::load_persisted()),
-            copilot: Mutex::new(copilot::load_persisted()),
-            antigravity: Mutex::new(antigravity::load_persisted()),
-            glm: Mutex::new(glm::load_persisted()),
-            deepseek: Mutex::new(deepseek_harness::load_persisted()),
-            opencode: Mutex::new(opencode::load_persisted()),
-            commandcode: Mutex::new(commandcode::load_persisted()),
-            qoder: Mutex::new(qoder::load_persisted()),
-            mistral: Mutex::new(mistral::load_persisted()),
             glyphs: Mutex::new(Default::default()),
             activity: Mutex::new(Vec::new()),
         })
@@ -2290,23 +2173,12 @@ fn main() {
             updater::check_for_update,
             updater::install_update,
             updater::open_update_installer,
-            get_codex,
             get_reset_notifications,
             set_reset_notifications,
             get_reset_notification_sound,
             set_reset_notification_sound,
             reset_alert::preview_reset_alert,
             reset_alert::dismiss_reset_alert,
-            get_cursor,
-            get_grok,
-            get_copilot,
-            get_antigravity,
-            get_glm,
-            get_deepseek,
-            get_opencode,
-            get_commandcode,
-            get_qoder,
-            get_mistral,
             get_glyphs,
             get_activity,
             open_data_dir,
@@ -2409,17 +2281,6 @@ fn main() {
             server::start(handle.clone(), port);
             watcher::start(handle.clone());
             usage::start(handle.clone());
-            codex::start(handle.clone());
-            cursor::start(handle.clone());
-            grok::start(handle.clone());
-            copilot::start(handle.clone());
-            antigravity::start(handle.clone());
-            glm::start(handle.clone());
-    deepseek_harness::start(handle.clone());
-            opencode::start(handle.clone());
-            commandcode::start(handle.clone());
-            qoder::start(handle.clone());
-            mistral::start(handle.clone());
             activity::start(handle.clone());
             reset_watch::start(handle.clone());
             // Collecting glyphs may read icon resources out of a few executables; do it off the main thread and push when done

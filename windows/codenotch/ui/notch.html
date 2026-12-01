@@ -753,11 +753,11 @@ const TEXT={
   },
   'pt-BR':{
     'Included usage':'Uso incluído',
-    'Sign in':'Entrar',
-    'Signing in...':'Entrando...',
+    'Sign in':'Conectar',
+    'Signing in...':'Conectando...',
     'Refresh':'Atualizar',
-    'Browser sign-in through Claude Code':'Login pelo navegador via Claude Code',
-    'Complete sign-in in the browser or terminal window.':'Conclua o login no navegador ou na janela do terminal.',
+    'Browser sign-in through Claude Code':'Conecte sua conta do Claude (só uma vez)',
+    'Complete sign-in in the browser or terminal window.':'Siga as instruções na janela que abriu e no navegador.',
     'Sign-in complete. Refreshing usage...':'Login concluído. Atualizando uso...',
     'Sign-in cancelled, failed or timed out. Try again.':'O login foi cancelado, falhou ou expirou. Tente novamente.',
     'Checking usage...':'Verificando uso...',
@@ -797,7 +797,7 @@ const TEXT={
     'requests today':'requisições hoje',
     'no requests today':'nenhuma solicitação hoje',
     'Waiting for first reading…':'Aguardando a primeira leitura…',
-    'Sign in to Claude Code to see usage.':'Entre no Claude Code para ver o uso.',
+    'Sign in to Claude Code to see usage.':'Clique em Conectar para ver seu uso do Claude.',
     'Sign in to Cursor to see usage.':'Entre no Cursor para ver o uso.',
     'Sign in to Codex to see usage.':'Entre no Codex para ver o uso.',
     'Sign in to Antigravity to see usage.':'Entre no Antigravity para ver o uso.',
@@ -2651,28 +2651,7 @@ listen('usage',e=>{usage=e.payload||usage;claudeActionMessage='';settle('claude'
 listen('state',e=>{stateSnap=e.payload||stateSnap;setUiLanguage(stateSnap.lang_resolved);renderRing();if(card.classList.contains('show'))renderCard();})
   .catch(e=>notice('listen(state) failed: '+e));
 listen('notice',e=>notice(e.payload)).catch(()=>{});
-listen('codex',e=>{codexSnap=e.payload||codexSnap;settle('codex');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-listen('cursor',e=>{cursorSnap=e.payload||cursorSnap;settle('cursor');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_cursor').then(u=>{cursorSnap=u||cursorSnap;renderRing();}).catch(()=>{});
-listen('grok',e=>{grokSnap=e.payload||grokSnap;settle('grok');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_grok').then(u=>{grokSnap=u||grokSnap;renderRing();}).catch(()=>{});
-listen('copilot',e=>{copilotSnap=e.payload||copilotSnap;settle('copilot');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_copilot').then(u=>{copilotSnap=u||copilotSnap;renderRing();}).catch(()=>{});
 
-listen('antigravity',e=>{agSnap=e.payload||agSnap;settle('gemini');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_antigravity').then(u=>{agSnap=u||agSnap;renderRing();}).catch(()=>{});
-listen('glm',e=>{glmSnap=e.payload||glmSnap;renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_glm').then(u=>{glmSnap=u||glmSnap;renderRing();}).catch(()=>{});
-listen('deepseek',e=>{deepseekSnap=e.payload||deepseekSnap;renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_deepseek').then(u=>{deepseekSnap=u||deepseekSnap;renderRing();}).catch(()=>{});
-listen('opencode',e=>{opencodeSnap=e.payload||opencodeSnap;settle('opencode');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_opencode').then(u=>{opencodeSnap=u||opencodeSnap;renderRing();}).catch(()=>{});
-listen('commandcode',e=>{commandcodeSnap=e.payload||commandcodeSnap;settle('commandcode');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_commandcode').then(u=>{commandcodeSnap=u||commandcodeSnap;renderRing();}).catch(()=>{});
-listen('qoder',e=>{qoderSnap=e.payload||qoderSnap;settle('qoder');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_qoder').then(u=>{qoderSnap=u||qoderSnap;renderRing();}).catch(()=>{});
-listen('mistral',e=>{mistralSnap=e.payload||mistralSnap;settle('mistral');renderRing();if(card.classList.contains('show'))renderCard();}).catch(()=>{});
-invoke('get_mistral').then(u=>{mistralSnap=u||mistralSnap;renderRing();}).catch(()=>{});
 invoke('get_notch_slots').then(v=>{if(Array.isArray(v)){notchSlots=v;renderRing();}}).catch(()=>{});
 listen('notch_slots',e=>{
   notchSlots=Array.isArray(e.payload)?e.payload:null;
@@ -2701,7 +2680,6 @@ listen('notch_edge',e=>applyEdge(e.payload)).catch(()=>{});
 // applyEdge measures for the edge it is given; on the right-hand one it returns early, so the first
 // measurement is made here either way — and still made if the ask fails, from the default edge.
 invoke('get_notch_edge').then(e=>{applyEdge(e);reportDpr();}).catch(()=>reportDpr());
-invoke('get_codex').then(u=>{codexSnap=u||codexSnap;renderRing();}).catch(()=>{});
 invoke('get_usage').then(u=>{usage=u||usage;renderRing();}).catch(e=>notice('get_usage failed: '+e));
 invoke('get_state').then(s=>{stateSnap=s||stateSnap;setUiLanguage(stateSnap.lang_resolved);renderRing();}).catch(()=>{});
 setInterval(()=>{renderRing();if(card.classList.contains('show'))renderCard();},30_000); // freshness changes even without a new response

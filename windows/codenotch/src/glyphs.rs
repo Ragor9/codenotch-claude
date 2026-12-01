@@ -161,9 +161,6 @@ fn app_candidates(id: &str) -> Vec<PathBuf> {
         "codex" => {
             v.push(programs.join("ChatGPT").join("ChatGPT.exe"));
             v.push(programs.join("Codex").join("Codex.exe"));
-            if let Some(exe) = crate::codex::find_executable() {
-                v.push(exe);
-            }
         }
         "cursor" => {
             v.push(programs.join("cursor").join("Cursor.exe"));

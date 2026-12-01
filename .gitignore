@@ -13,3 +13,6 @@ xcuserdata/
 .forgeguard/
 .playwright-mcp/
 /plans/
+
+# Claude-only edition: local delivery folder (installer + guide)
+/entrega/

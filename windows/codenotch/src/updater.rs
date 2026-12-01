@@ -309,13 +309,10 @@ pub fn install_update(app: AppHandle) {
     });
 }
 
-pub fn check_on_launch(app: &AppHandle) {
-    let app = app.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_secs(20));
-        check_for_update(app);
-    });
-}
+/// Claude-only edition: no automatic check. The releases this module reads are the upstream
+/// project's, and installing one would replace this build with the full multi-provider app.
+/// The settings window hides its Updates row too, so check_for_update is never asked for.
+pub fn check_on_launch(_app: &AppHandle) {}
 
 #[cfg(test)]
 mod tests {

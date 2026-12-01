@@ -31,23 +31,6 @@ use tauri::{AppHandle, Emitter, Manager};
 pub const FIVE_HOURS_MS: u64 = 5 * 60 * 60 * 1000;
 pub const SEVEN_DAYS_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 
-/// Invalid or unrepresentable lengths must not become plausible windows.
-pub(crate) fn duration_from_seconds(seconds: f64) -> Option<u64> {
-    let ms = seconds * 1000.0;
-    (ms.is_finite() && ms >= 1.0 && ms < u64::MAX as f64).then_some(ms as u64)
-}
-
-pub(crate) fn duration_between_ms(start: Option<u64>, end: Option<u64>) -> Option<u64> {
-    end?.checked_sub(start?).filter(|ms| *ms > 0)
-}
-
-/// Calendar months vary in length; preserve the UTC reset's time of day.
-pub(crate) fn calendar_month_duration_ms(ending_at: Option<u64>) -> Option<u64> {
-    let reset = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(i64::try_from(ending_at?).ok()?)?;
-    let start = reset.checked_sub_months(chrono::Months::new(1))?;
-    u64::try_from((reset - start).num_milliseconds()).ok().filter(|ms| *ms > 0)
-}
-
 const ENDPOINT: &str = "https://api.anthropic.com/api/oauth/usage";
 const POLL_ACTIVE_SECS: u64 = 60;
 const POLL_IDLE_SECS: u64 = 300;
@@ -1035,34 +1018,6 @@ mod tests {
         assert_eq!(restored.windows[1].count, Some(3));
         assert_eq!(restored.windows[1].duration_ms, None);
     }
-
-    #[test]
-    fn duration_helpers_reject_invalid_lengths() {
-        for seconds in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 1e30, 0.0001] {
-            assert_eq!(duration_from_seconds(seconds), None, "{seconds}");
-        }
-        assert_eq!(duration_from_seconds(18000.0), Some(FIVE_HOURS_MS));
-        assert_eq!(duration_from_seconds(1.25), Some(1250));
-        assert_eq!(duration_between_ms(Some(10), Some(20)), Some(10));
-        for (start, end) in [(None, Some(20)), (Some(10), None), (Some(10), Some(10)), (Some(20), Some(10))] {
-            assert_eq!(duration_between_ms(start, end), None);
-        }
-        assert_eq!(calendar_month_duration_ms(None), None);
-        assert_eq!(calendar_month_duration_ms(Some(u64::MAX)), None);
-    }
-
-    #[test]
-    fn calendar_month_lengths_use_utc_and_clamp_month_end() {
-        for (reset, days) in [
-            ("2024-03-01T00:00:00Z", 29), ("2025-03-01T00:00:00Z", 28),
-            ("2026-01-01T00:00:00Z", 31), ("2026-10-03T13:09:45.611Z", 30),
-            ("2024-03-31T13:09:45.611Z", 31), ("2025-03-31T13:09:45.611Z", 31),
-        ] {
-            let ms = chrono::DateTime::parse_from_rfc3339(reset).unwrap().timestamp_millis() as u64;
-            assert_eq!(calendar_month_duration_ms(Some(ms)), Some(days * 86_400_000), "{reset}");
-        }
-    }
-
 
     const EXP: u64 = 1_000_000_000;
 

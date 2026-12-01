@@ -139,6 +139,9 @@
   #toast{position:fixed;right:18px;bottom:14px;background:var(--side);border:1px solid var(--line);border-radius:8px;
     padding:5px 10px;font-size:12px;color:var(--text2);opacity:0;transition:opacity .3s;pointer-events:none}
   #toast.show{opacity:1}
+  /* Claude-only edition: technical options stay out of the way until asked for */
+  body:not(.adv-on) .adv{display:none !important}
+  .intro{font-size:13px;line-height:1.45;color:var(--text2);margin:2px 2px 14px}
 </style>
 </head>
 <body>
@@ -161,6 +164,7 @@
     <div id="body">
 
       <section class="pane" id="pane-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden>
+        <p class="intro">Codenotch shows how much of your Claude usage limit you have used. To start, click Sign in next to Claude and follow the window that opens. You only need to do this once.</p>
         <div class="sec">Connected</div>
         <div class="group" id="acc-on" data-dynamic></div>
         <div id="acc-off-wrap" hidden>
@@ -170,8 +174,8 @@
       </section>
 
       <section class="pane" id="pane-appearance" role="tabpanel" aria-labelledby="tab-appearance" hidden>
-        <div class="sec" id="taskbar-title" data-dynamic>Taskbar</div>
-        <div class="group">
+        <div class="sec adv" id="taskbar-title" data-dynamic>Taskbar</div>
+        <div class="group adv">
           <div class="item"><label id="taskbar-position-label" for="taskbar-position">Show rings in</label><select id="taskbar-position"><option value="off">Notch</option><option value="left">Taskbar, left</option><option value="right">Taskbar, right</option></select></div>
           <div class="item cap" id="taskbar-help" data-dynamic>On the taskbar, the rings use its free space: hover one for its card, click it to refresh, right-click for Settings. They hide when there is no room, the taskbar is hidden or an app is full screen.</div>
           <div class="item cap" id="taskbar-status" role="status" data-dynamic hidden></div>
@@ -182,23 +186,23 @@
           <fieldset class="notch-only" data-notch-only>
           <div class="item"><span>Show</span><span class="seg" id="seg-show"><button data-v="show">Always show</button><button data-v="hover">Show on hover</button><button data-v="hide">Hide</button></span></div>
           <div class="item cap" id="cap-show" data-dynamic></div>
-          <div class="item"><span>Fold for full-screen apps</span><button class="switch" id="sw-fullscreen" role="switch" aria-checked="false" aria-label="Fold for full-screen apps"></button></div>
-          <div class="item cap">The notch folds away while a full-screen app is frontmost, and returns when you leave it. Off keeps it in place over full-screen apps.</div>
-          <div class="item"><span>Adaptive pill</span><button class="switch" id="sw-adaptive" role="switch" aria-checked="false" aria-label="Adaptive pill"></button></div>
-          <div class="item cap">While the notch is folded, its pill follows what is behind it: light over a dark background, black over a light one, so it stays easy to find. To tell, Codenotch reads a thin strip of the screen beside the pill twice a second and keeps only its average brightness.</div>
+          <div class="item adv"><span>Fold for full-screen apps</span><button class="switch" id="sw-fullscreen" role="switch" aria-checked="false" aria-label="Fold for full-screen apps"></button></div>
+          <div class="item adv cap">The notch folds away while a full-screen app is frontmost, and returns when you leave it. Off keeps it in place over full-screen apps.</div>
+          <div class="item adv"><span>Adaptive pill</span><button class="switch" id="sw-adaptive" role="switch" aria-checked="false" aria-label="Adaptive pill"></button></div>
+          <div class="item adv cap">While the notch is folded, its pill follows what is behind it: light over a dark background, black over a light one, so it stays easy to find. To tell, Codenotch reads a thin strip of the screen beside the pill twice a second and keeps only its average brightness.</div>
           </fieldset>
           <div class="item"><span>Size</span><span class="seg" id="seg-size"><button data-v="0.8">Small</button><button data-v="1">Medium</button><button data-v="1.25">Large</button></span></div>
           <div class="item cap" id="cap-size" data-dynamic></div>
           <div class="item"><span>Theme</span><span class="seg" id="seg-theme"><button data-v="system">System</button><button data-v="light">Light</button><button data-v="dark">Dark</button></span></div>
           <div class="item cap" id="cap-theme" data-dynamic></div>
-          <div class="item"><span>Weekly ring</span><span class="seg" id="seg-weekly"><button data-v="off">Off</button><button data-v="inside">Inside</button><button data-v="outside">Outside</button></span></div>
-          <div class="item cap" id="cap-weekly" data-dynamic></div>
-          <div class="item" id="row-weekly-dashed" hidden><span>Dashed weekly ring</span><button class="switch" id="sw-weekly-dashed" role="switch" aria-checked="false" aria-label="Dashed weekly ring"></button></div>
+          <div class="item adv"><span>Weekly ring</span><span class="seg" id="seg-weekly"><button data-v="off">Off</button><button data-v="inside">Inside</button><button data-v="outside">Outside</button></span></div>
+          <div class="item adv cap" id="cap-weekly" data-dynamic></div>
+          <div class="item adv" id="row-weekly-dashed" hidden><span>Dashed weekly ring</span><button class="switch" id="sw-weekly-dashed" role="switch" aria-checked="false" aria-label="Dashed weekly ring"></button></div>
           <div class="item"><span>Show remaining instead of used</span><button class="switch" id="sw-remaining" role="switch" aria-checked="false" aria-label="Show remaining instead of used"></button></div>
           <div class="item cap">The figure under each ring reads what is left — 87% instead of 13% used, the same number the card prints beside it. The rings themselves still fill by what is spent.</div>
-          <div class="item"><span>Show usage pace</span><button class="switch" id="sw-pace" role="switch" aria-checked="false" aria-label="Show usage pace"></button></div>
-          <div class="item cap">The card adds how far a timed window is ahead of its clock — 12% deficit means 12 points more spent than the time gone would allow.</div>
-          <div class="item aa-row">
+          <div class="item adv"><span>Show usage pace</span><button class="switch" id="sw-pace" role="switch" aria-checked="false" aria-label="Show usage pace"></button></div>
+          <div class="item adv cap">The card adds how far a timed window is ahead of its clock — 12% deficit means 12 points more spent than the time gone would allow.</div>
+          <div class="item adv aa-row">
             <div class="aa-col">
               <label for="select-antialias-border">Borders anti-aliasing</label>
               <select id="select-antialias-border" aria-label="Borders anti-aliasing">
@@ -221,26 +225,26 @@
               </select>
             </div>
           </div>
-          <div class="item cap aa-cap-row">
+          <div class="item adv cap aa-cap-row">
             <div id="cap-antialias-border" class="aa-cap-col" data-dynamic></div>
             <div id="cap-antialias-internal" class="aa-cap-col" data-dynamic></div>
           </div>
-          <div class="item slider"><span>Border thickness</span><span class="value" id="val-border" data-dynamic>2.5 px</span><input type="range" class="range" id="range-border" min="0" max="30" step="1" aria-label="Border thickness"></div>
-          <div class="item slider"><span>Border opacity</span><span class="value" id="val-border-opacity" data-dynamic>15%</span><input type="range" class="range" id="range-border-opacity" min="0" max="100" step="1" aria-label="Border opacity"></div>
-          <div class="item"><span>Border colour</span><input type="color" id="picker-border-color" value="#ffffff" aria-label="Border colour" style="width:44px;height:24px;border:none;background:none;cursor:pointer;padding:0"></div>
-          <div class="item cap" id="cap-border-settings">Controls edge thickness (0px – 3px), opacity and colour. The screen edge where the notch emerges remains unbordered.</div>
+          <div class="item adv slider"><span>Border thickness</span><span class="value" id="val-border" data-dynamic>2.5 px</span><input type="range" class="range" id="range-border" min="0" max="30" step="1" aria-label="Border thickness"></div>
+          <div class="item adv slider"><span>Border opacity</span><span class="value" id="val-border-opacity" data-dynamic>15%</span><input type="range" class="range" id="range-border-opacity" min="0" max="100" step="1" aria-label="Border opacity"></div>
+          <div class="item adv"><span>Border colour</span><input type="color" id="picker-border-color" value="#ffffff" aria-label="Border colour" style="width:44px;height:24px;border:none;background:none;cursor:pointer;padding:0"></div>
+          <div class="item adv cap" id="cap-border-settings">Controls edge thickness (0px – 3px), opacity and colour. The screen edge where the notch emerges remains unbordered.</div>
           <fieldset class="notch-only" data-notch-only>
           <div class="item"><span>Edge</span><span class="seg" id="seg-edge"><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button></span></div>
           <div class="item cap" id="cap-edge" data-dynamic></div>
-          <div class="item" id="row-screen" hidden><span>Screen</span>
+          <div class="item adv" id="row-screen" hidden><span>Screen</span>
             <select id="screen" aria-label="Screen"></select>
           </div>
-          <div class="item cap" id="cap-screen" data-dynamic hidden></div>
+          <div class="item cap adv" id="cap-screen" data-dynamic hidden></div>
           <div class="item"><span class="hint">Hold the dots beside the settings button, or hold Alt, and drag the notch round the screen's edges. Each edge remembers where you left it. Recentre puts it back in the middle of the edge it is on, or on the main screen's right-hand edge if the screen it was on has been unplugged.</span><button class="btn" id="btn-recentre">Recentre</button></div>
           </fieldset>
         </div>
-        <div class="sec">Usage Limits</div>
-        <div class="group">
+        <div class="sec adv">Usage Limits</div>
+        <div class="group adv">
           <div class="item"><span>Colour transition</span><span class="seg" id="seg-transition"><button data-v="hard_step">Hard step</button><button data-v="ramp">Colour ramp</button></span></div>
           <div class="item cap" id="cap-transition" data-dynamic></div>
           <div class="item slider"><span>Watch limit</span><span class="value" id="val-watch" data-dynamic>50%</span><input type="range" class="range" id="range-watch" min="1" max="99" step="1" aria-label="Watch limit"></div>
@@ -250,8 +254,8 @@
         </div>
         <div class="sec">App</div>
         <div class="group">
-          <div class="item"><span>App icon</span><span class="seg" id="seg-tray"><button data-v="tray">System tray</button><button data-v="none">Neither</button></span></div>
-          <div class="item cap" id="cap-tray" data-dynamic></div>
+          <div class="item adv"><span>App icon</span><span class="seg" id="seg-tray"><button data-v="tray">System tray</button><button data-v="none">Neither</button></span></div>
+          <div class="item adv cap" id="cap-tray" data-dynamic></div>
           <div class="item cap" id="flags-fix" data-dynamic hidden></div>
           <div class="item"><span>Language</span>
             <select id="lang" aria-label="Language">
@@ -276,17 +280,22 @@
           <div class="item"><span>Open Codenotch at login</span><button class="switch" id="sw-autostart" role="switch" aria-checked="false" aria-label="Open Codenotch at login"></button></div>
           <div class="item cap">Codenotch opens by itself every time you sign in to this computer, and waits quietly in the background until a coding session starts. Turn it off and you have to open Codenotch yourself.</div>
           <div class="item"><span>Version</span><span class="value" id="about-version" data-dynamic>0.3.0</span></div>
-          <div class="item"><span>Updates</span><span class="value" id="update-status" data-dynamic></span><button class="btn" id="btn-update" data-dynamic>Check for updates</button></div>
-          <div class="item cap">Codenotch checks for new Windows releases shortly after it starts. Signed updates install here; otherwise download and run the official installer from GitHub.</div>
+          <div class="item" hidden><span>Updates</span><span class="value" id="update-status" data-dynamic></span><button class="btn" id="btn-update" data-dynamic>Check for updates</button></div>
+          <div class="item cap" hidden>Codenotch checks for new Windows releases shortly after it starts. Signed updates install here; otherwise download and run the official installer from GitHub.</div>
         </div>
         <div class="sec">Notifications</div>
         <div class="group">
           <div class="item"><span>Reset notifications</span><button class="switch" id="sw-reset-alert" role="switch" aria-checked="false" aria-label="Reset notifications"></button></div>
-          <div class="item cap">Show a card when Claude, Codex, Cursor or another active provider renews a window after at least 10% use. The card also appears while the notch is hidden.</div>
+          <div class="item cap">Show a card when your Claude limit renews after at least 10% use. The card also appears while the notch is hidden.</div>
           <div class="item"><span>Notification sound</span><button class="switch" id="sw-reset-sound" role="switch" aria-checked="false" aria-label="Notification sound"></button></div>
-          <div class="item"><span>Preview the reset card</span><button class="btn" id="btn-reset-preview">Preview card</button></div>
+          <div class="item adv"><span>Preview the reset card</span><button class="btn" id="btn-reset-preview">Preview card</button></div>
         </div>
+        <div class="sec">Advanced</div>
         <div class="group">
+          <div class="item"><span>Show advanced options</span><button class="switch" id="sw-advanced" role="switch" aria-checked="false" aria-label="Show advanced options"></button></div>
+          <div class="item cap">Shows the technical options: taskbar, borders, anti-aliasing, colour limits, extra Claude accounts and Claude Code notifications. You do not need any of them for everyday use.</div>
+        </div>
+        <div class="group adv">
           <div class="item"><span>Data folder</span><button class="btn" id="btn-data">Open folder</button></div>
           <div class="item cap">Everything Codenotch remembers lives in one folder: your settings, its log file, and the "glyphs" folder where you can drop your own icons. Opens in File Explorer.</div>
         </div>
@@ -330,6 +339,10 @@ function esc(s){
    Windows page keep the Russian #141 gave them. `applyStaticUi()` matches a text node exactly, so
    rewording any string here means changing its key in every table. */
 const PT_BR_STATIC = {
+  'Codenotch shows how much of your Claude usage limit you have used. To start, click Sign in next to Claude and follow the window that opens. You only need to do this once.':'O Codenotch mostra quanto do seu limite de uso do Claude você já gastou. Para começar, clique em Conectar ao lado de Claude e siga a janela que abrir. Só precisa fazer isso uma vez.',
+  'Advanced':'Avançado',
+  'Show advanced options':'Mostrar opções avançadas',
+  'Shows the technical options: taskbar, borders, anti-aliasing, colour limits, extra Claude accounts and Claude Code notifications. You do not need any of them for everyday use.':'Mostra as opções técnicas: barra de tarefas, bordas, suavização, limites de cor, contas extras do Claude e avisos do Claude Code. Nada disso é necessário no dia a dia.',
   'Colour transition':'Transição de cor',
   'Hard step':'Degrau seco',
   'Colour ramp':'Rampa de cor',
@@ -1204,7 +1217,7 @@ const ES_STATIC = {
 const STATIC_TEXT = { 'pt-BR': PT_BR_STATIC, ru: RU_STATIC, zh: ZH_STATIC, 'zh-Hant': ZH_HANT_STATIC, ja: JA_STATIC, ko: KO_STATIC, uk: UK_STATIC, es: ES_STATIC };
 // "Sign in" takes the verb the Mac catalog uses in "Sign in to %@"
 const CLAUDE_ROW_COPY = {
-  'pt-BR':['Entrar','Adicionar…','Adicionar uma conta Claude','Cada conta entra pelo Claude Code em uma pasta própria e ganha seu próprio anel. Desligar uma para de lê-la e mantém o login.','Conclua o login no navegador ou na janela do terminal.','Instale o Claude Code CLI para adicionar uma conta ou entrar nela.','O login foi cancelado, não terminou ou expirou. Tente novamente.','A conta não foi adicionada: o login não foi concluído.'],
+  'pt-BR':['Conectar','Adicionar…','Adicionar uma conta Claude','Cada conta entra pelo Claude Code em uma pasta própria e ganha seu próprio anel. Desligar uma para de lê-la e mantém o login.','Siga as instruções na janela que abriu e no navegador.','Instale o Claude Code CLI para adicionar uma conta ou entrar nela.','O login foi cancelado, não terminou ou expirou. Tente novamente.','A conta não foi adicionada: o login não foi concluído.'],
   ru:['Войти','Добавить…','Добавить аккаунт Claude','Каждый аккаунт входит через Claude Code в собственной папке и получает своё кольцо. Если выключить аккаунт, он перестаёт считываться, а вход сохраняется.','Завершите вход в браузере или в окне терминала.','Установите отдельный Claude Code CLI, чтобы добавить аккаунт или войти в него.','Вход отменён, не завершён или истекло время ожидания. Попробуйте ещё раз.','Аккаунт не добавлен: вход не был завершён.'],
   zh:['登录','添加…','添加 Claude 账号','每个账号都在自己的文件夹中通过 Claude Code 登录，并拥有自己的圆环。关闭某个账号会停止读取，但保留其登录。','请在浏览器或终端窗口中完成登录。','请先安装独立版 Claude Code CLI，才能添加或登录账号。','登录已取消、未完成或已超时。请重试。','账号未添加：登录没有完成。'],
   'zh-Hant':['登入','新增…','新增 Claude 帳號','每個帳號都在自己的資料夾中透過 Claude Code 登入，並有自己的圓環。關閉某個帳號會停止讀取，但保留其登入。','請在瀏覽器或終端機視窗中完成登入。','請先安裝獨立版 Claude Code CLI，才能新增或登入帳號。','登入已取消、未完成或已逾時。請再試一次。','帳號未新增：登入沒有完成。'],
@@ -1218,7 +1231,7 @@ for(const [lang, values] of Object.entries(CLAUDE_ROW_COPY)){
   CLAUDE_ROW_KEYS.forEach((key, index) => { STATIC_TEXT[lang][key] = values[index]; });
 }
 const RESET_COPY = {
-  'pt-BR':['Notificações de reset','Mostrar um cartão quando o Claude, Codex, Cursor ou outro provedor ativo renovar uma janela após pelo menos 10% de uso. O cartão também aparece com a notch oculta.','Som de notificação','Prévia do cartão de reset','Ver prévia','Notificações'],
+  'pt-BR':['Notificações de reset','Mostrar um aviso quando o seu limite do Claude renovar, depois de pelo menos 10% de uso. O cartão também aparece com a notch oculta.','Som de notificação','Prévia do cartão de reset','Ver prévia','Notificações'],
   ru:['Уведомления о сбросе','Показывать карточку, когда Claude, Codex, Cursor или другой активный провайдер обновляет окно, если использовано не менее 10%. Карточка видна и при скрытой панели.','Звук уведомления','Предпросмотр карточки','Показать','Уведомления'],
   zh:['重置通知','当 Claude、Codex、Cursor 或其他活跃的服务商窗口在使用至少 10% 后更新时显示卡片。隐藏缺口栏时也会显示。','通知声音','预览重置卡片','预览卡片','通知'],
   'zh-Hant':['重設通知','當 Claude、Codex、Cursor 或其他啟用中的服務窗口在使用至少 10% 後更新時顯示卡片。隱藏凹口列時也會顯示。','通知音效','預覽重設卡片','預覽卡片','通知'],
@@ -1227,7 +1240,7 @@ const RESET_COPY = {
   es:['Notificaciones de renovación','Muestra una tarjeta cuando Claude, Codex, Cursor u otro proveedor activo renueva un periodo tras al menos un 10% de uso. La tarjeta aparece aunque el notch esté oculto.','Sonido de notificación','Vista previa de la tarjeta','Ver tarjeta','Notificaciones'],
   uk:['Сповіщення про скидання','Показувати картку, коли Claude, Codex, Cursor чи інший активний провайдер оновлює вікно, якщо використано щонайменше 10%. Картка зʼявляється і за прихованої панелі.','Звук сповіщення','Попередній перегляд картки','Переглянути','Сповіщення'],
 };
-const RESET_KEYS = ['Reset notifications', 'Show a card when Claude, Codex, Cursor or another active provider renews a window after at least 10% use. The card also appears while the notch is hidden.', 'Notification sound', 'Preview the reset card', 'Preview card', 'Notifications'];
+const RESET_KEYS = ['Reset notifications', 'Show a card when your Claude limit renews after at least 10% use. The card also appears while the notch is hidden.', 'Notification sound', 'Preview the reset card', 'Preview card', 'Notifications'];
 for(const [lang, values] of Object.entries(RESET_COPY)){
   RESET_KEYS.forEach((key, index) => { STATIC_TEXT[lang][key] = values[index]; });
 }
@@ -1429,8 +1442,8 @@ document.getElementById('close').addEventListener('click', () => {
 });
 
 /* ---- providers ---------------------------------------------------------- */
-const ORDER = ['claude', 'codex', 'glm', 'opencode', 'commandcode', 'cursor', 'grok', 'copilot', 'gemini', 'deepseek', 'qoder', 'mistral'];
-const FALLBACK_LABEL = { claude:'Claude', codex:'Codex', glm:'z.ai', opencode:'OpenCode', commandcode:'Command Code', cursor:'Cursor', grok:'Grok', copilot:'GitHub Copilot', gemini:'Antigravity', deepseek:'DeepSeek Harness', qoder:'Qoder', mistral:'Mistral' };
+const ORDER = ['claude']; // Claude-only edition
+const FALLBACK_LABEL = { claude:'Claude' };
 let options = [];      // [{id,label,status,used}] from get_tray_options
 let glyphs = {};       // id -> {kind:'svg'|'png'|'appicon', svg, url}
 function providerList(){
@@ -1561,10 +1574,10 @@ function accountBlock(p, isOn, locked){
   return h + '</div>';
 }
 function hooksHtml(){
-  return '<div class="acct-sub"><span>' + esc(ui('Let Claude Code notify Codenotch', 'Let Claude Code notify Codenotch')) + '</span>'
+  return '<div class="acct-sub adv"><span>' + esc(ui('Let Claude Code notify Codenotch', 'Let Claude Code notify Codenotch')) + '</span>'
     + '<button class="switch' + (hooks.value ? ' on' : '') + '" role="switch" aria-checked="' + hooks.value + '" data-remote="hooks"'
     + (hooks.busy ? ' disabled' : '') + ' aria-label="' + esc(ui('Let Claude Code notify Codenotch', 'Let Claude Code notify Codenotch')) + '"></button></div>'
-    + '<div class="acct-detail">' + esc(ui(HOOKS_WHY, HOOKS_WHY)) + '</div>';
+    + '<div class="acct-detail adv">' + esc(ui(HOOKS_WHY, HOOKS_WHY)) + '</div>';
 }
 
 /* ---- Accounts: a row per Claude account ----------------------------------
@@ -1614,7 +1627,7 @@ function claudeBlock(a, isOn, locked){
   return h + '</div>';
 }
 function addClaudeBlock(){
-  return '<div class="acct"><div class="acct-line"><span class="acct-name"><span class="glyph letter">+</span><span>' + esc(ui(ADD_CLAUDE, ADD_CLAUDE)) + '</span></span>'
+  return '<div class="acct adv"><div class="acct-line"><span class="acct-name"><span class="glyph letter">+</span><span>' + esc(ui(ADD_CLAUDE, ADD_CLAUDE)) + '</span></span>'
     + '<span class="acct-end"><button class="btn" data-claude-add' + (claudeAuth.busy ? ' disabled' : '') + '>' + esc(ui('Add…', 'Add…')) + '</button></span></div>'
     + '<div class="acct-detail">' + esc(ui(ADD_CLAUDE_WHY, ADD_CLAUDE_WHY)) + '</div></div>';
 }
@@ -1696,7 +1709,7 @@ function renderAccounts(){
   }
   const locked = connected.filter(r => r.on).length === 1;
   document.getElementById('acc-on').innerHTML = connected.map(r => r.html(!!r.on && locked)).join('')
-    + '<div class="item cap">' + esc(ui(ONE_STAYS, ONE_STAYS)) + '</div>';
+    + '<div class="item cap adv">' + esc(ui(ONE_STAYS, ONE_STAYS)) + '</div>';
   document.getElementById('acc-off-wrap').hidden = !off.length;
   document.getElementById('acc-off').innerHTML = off.map(r => r.html(false)).join('')
     + '<div class="item cap">' + esc(ui(NO_RING, NO_RING)) + '</div>';
@@ -2378,6 +2391,24 @@ window.addEventListener('focus', () => {
   call('get_notch_edge', undefined, null).then(v => { if(typeof v === 'string') notchEdge = v; renderEdge(); });
   refreshScreens();
 });
+
+/* ---- Claude-only edition: "Show advanced options" ------------------------
+   Technical rows carry class "adv" and stay hidden until this is on. It only changes what this window
+   shows, so it lives in the page's own storage rather than in Rust. */
+const ADV_KEY = 'codenotch.settings.advanced';
+const advanced = { value:false, busy:false };
+try { advanced.value = localStorage.getItem(ADV_KEY) === '1'; } catch(e) { /* starts simple */ }
+function applyAdvanced(){
+  document.body.classList.toggle('adv-on', advanced.value);
+  drawSwitch(document.getElementById('sw-advanced'), advanced);
+}
+document.getElementById('sw-advanced').addEventListener('click', () => {
+  advanced.value = !advanced.value;
+  try { localStorage.setItem(ADV_KEY, advanced.value ? '1' : '0'); } catch(e) { /* this session only */ }
+  applyAdvanced();
+});
+applyAdvanced();
+
 boot();
 </script>
 <script src="accounts-taskbar.js"></script>

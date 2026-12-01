@@ -394,8 +394,9 @@ pub fn clamp_border_opacity(value: f64) -> f64 {
 fn default_port() -> u16 {
     48666
 }
+/// Claude-only edition: Brazilian Portuguese out of the box (Settings › Language can still change it)
 fn default_lang() -> String {
-    "auto".into()
+    "pt-BR".into()
 }
 
 impl Default for Config {
@@ -590,7 +591,7 @@ fn migrate_commandcode_notch(cfg: &mut Config, raw: &Option<String>) {
     if !predates { return; }
     // Only for someone who has Command Code: every other upgrade would gain a ring for an app it
     // has never had.
-    if crate::commandcode::present()
+    if false /* Claude-only build */
         && !cfg.notch_slots.is_empty()
         && !cfg.notch_slots.iter().any(|slot| slot.provider == "commandcode")
     {
@@ -637,7 +638,7 @@ fn migrate_mistral_notch(cfg: &mut Config, raw: &Option<String>) {
     if !predates {
         return;
     }
-    if crate::mistral::present()
+    if false /* Claude-only build */
         && !cfg.notch_slots.is_empty()
         && !cfg.notch_slots.iter().any(|s| s.provider == "mistral")
     {

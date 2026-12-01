@@ -1,3 +1,22 @@
+> **Codenotch — edição só Claude (Windows)**
+>
+> Esta é uma versão modificada do [Codenotch](https://github.com/vinzdg/codenotch), criado por
+> [vinzdg](https://github.com/vinzdg) e distribuído sob a licença MIT. Todo o crédito pelo app é
+> do projeto original.
+>
+> O que muda aqui, apenas na versão Windows (`windows/`):
+>
+> - mostra só o Claude: os outros provedores (Codex, Cursor, Gemini, Copilot etc.) foram removidos;
+> - feita para quem não é da área de tecnologia: o botão **Conectar** instala o Claude Code pelo
+>   instalador oficial da Anthropic e abre o login, com instruções em português;
+> - opções técnicas escondidas atrás de "Mostrar opções avançadas", português como idioma padrão;
+> - atualização automática desligada (ela instalaria o Codenotch original por cima).
+>
+> Como usar: [`windows/COMO-USAR.md`](windows/COMO-USAR.md). A versão de Mac (`Sources/`) não foi
+> alterada; para ela, use o [projeto original](https://github.com/vinzdg/codenotch).
+>
+> O texto abaixo é o README original.
+
 <div align="center">
 
 ![Codenotch](docs/design/codenotch-banner.png)
